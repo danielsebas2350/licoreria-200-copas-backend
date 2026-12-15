@@ -1,0 +1,1 @@
+import { Controller, Get } from '@nestjs/common'; import { ApiBearerAuth, ApiTags } from '@nestjs/swagger'; import { InventarioService } from './inventory.service'; @ApiTags('inventory') @ApiBearerAuth() @Controller('inventory') export class InventarioController { constructor(private service:InventarioService) {} @Get() findAll() { return this.service.findAll(); } }
