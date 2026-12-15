@@ -25,21 +25,34 @@ import { OperationsModule } from './modules/operations/operations.module';
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
-      useFactory: (config: ConfigService): TypeOrmModuleOptions => ({
-        type: 'mysql',
-        host: config.get<string>('DB_HOST', 'localhost'),
-        port: Number(config.get<string>('DB_PORT', '3306')),
-        username: config.get<string>('DB_USERNAME', 'root'),
-        password: config.get<string>('DB_PASSWORD', ''),
-        database: config.get<string>(
-          'DB_DATABASE',
-          'licoreria_200_copas',
-        ),
-        entities,
-        synchronize: false,
-        logging: config.get<string>('DB_LOGGING') === 'true',
-        charset: 'utf8mb4',
-      }),
+      useFactory: (config: ConfigService): TypeOrmModuleOptions => {
+        const sslEnabled =
+          config.get<string>('DB_SSL') === 'true';
+
+        return {
+          type: 'mysql',
+          host: config.get<string>('DB_HOST', 'localhost'),
+          port: Number(config.get<string>('DB_PORT', '3306')),
+          username: config.get<string>('DB_USERNAME', 'root'),
+          password: config.get<string>('DB_PASSWORD', ''),
+          database: config.get<string>(
+            'DB_DATABASE',
+            'licoreria_200_copas',
+          ),
+          entities,
+          synchronize: false,
+          logging: config.get<string>('DB_LOGGING') === 'true',
+          charset: 'utf8mb4',
+
+          ...(sslEnabled
+            ? {
+                ssl: {
+                  minVersion: 'TLSv1.2' as const,
+                },
+              }
+            : {}),
+        };
+      },
     }),
 
     AuthModule,
